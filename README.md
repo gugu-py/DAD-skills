@@ -65,6 +65,8 @@
 
 打开 [SETUP_PROMPT.md](./SETUP_PROMPT.md)，复制里面的全部内容，粘贴到 Pi Web 的对话框里发送。等它执行完成，点击确认即可。
 
+> 说明：安装过程中会包含一个叫 DoubleCheck（对拍）的外部工具，它按照自己官方教程单独安装，不放在本仓库的技能目录中；完整安装要求见 [external-skills/doublecheck/README.md](./external-skills/doublecheck/README.md)。
+
 ---
 
 ## 常见问题

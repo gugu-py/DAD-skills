@@ -39,9 +39,9 @@ Parallelize only independent read-only calls. If any call writes or edits a file
 2. 按 [Pi 的命令设置](https://github.com/earendil-works/pi/blob/v1.12.0/packages/coding-agent/docs/shell-aliases.md) 合并 A/settings.json。用 shellPath 指向应用内 Bash 的原生绝对路径。用 shellCommandPrefix 在每次执行前加载应用内环境脚本，把工具入口和必要运行目录置于该进程 PATH 前部。保留已有初始化逻辑，正确处理 Windows 与 Git Bash 路径差异。不要依赖当前窗口临时设置。其他执行入口若不读取此设置，使用其支持的局部环境或直接指定程序绝对路径。不要放宽现有权限。
 3. 在第 2 节规定的两处同步维护“Pi 本机工具说明”。写明本地试运行通过的工具名称、用途、直接调用名、绝对路径和备用调用方式。说明处理表格和数据时可用 Python，运行网页相关任务时可用 Node.js，检查文件改动时可用 Git，核对材料时可用对拍。附上自检说明：“当用户说‘帮我检查准备工作是否完成’时，在当前对话逐一试用清单中的工具，确认用的是 Pi 自带的那一份、对拍功能可见，再用日常用语报告结果。”按任务主动选用，不要让用户重复介绍或自行安装。只列实际可用的工具，不写入凭据。加入“所有面向用户的文字都用日常用语，只说明结果和必要的下一步”。
 
-## 5. 安装对拍（DoubleCheck）
+## 5. 安装对拍（DoubleCheck，外部技能）
 
-遵循[官方安装指南](https://github.com/gugu-py/DoubleCheck-/blob/main/docs/agent-setup.md)和[隐私说明](https://github.com/gugu-py/DoubleCheck-/blob/main/docs/privacy.md)。锁定同一稳定版，按 SHA256SUMS 分别校验程序与 doublecheck-skill.zip。缺失或校验失败则停止该项。将程序放在 A/tools/doublecheck/ 下，完整技能包放在 A/skills/doublecheck/，保留 references/first-use.md。核对程序、技能包和发布标签的版本一致。
+DoubleCheck 是**外部技能**，不包含在本仓库的 `skills/` 目录中，也不要把它复制进本仓库；先阅读本仓库的 `external-skills/doublecheck/README.md` 了解其外部工具身份，然后严格按其指引的[官方安装指南](https://github.com/gugu-py/DoubleCheck-/blob/main/docs/agent-setup.md)和[隐私说明](https://github.com/gugu-py/DoubleCheck-/blob/main/docs/privacy.md)安装。锁定同一稳定版，按 SHA256SUMS 分别校验程序与 doublecheck-skill.zip。缺失或校验失败则停止该项。将程序放在 A/tools/doublecheck/ 下，完整技能包放在 A/skills/doublecheck/，保留 references/first-use.md。核对程序、技能包和发布标签的版本一致。
 
 按[当前 Pi 的接入方式](https://github.com/earendil-works/pi/blob/v1.12.0/packages/coding-agent/docs/mcp.md)合并 A/mcp.json 的 doublecheck 服务，使用应用内程序的绝对路径。保留其他服务及已有目录限制，新装不绑定项目。刷新后从 Pi 内验证 open_workspace、read_annotations、write_annotations 及可选 workspace 参数，确认技能与首次使用说明可读取。不为测试创建项目或打开用户材料。
 
@@ -49,7 +49,7 @@ Parallelize only independent read-only calls. If any call writes or edits a file
 
 从 `https://github.com/gugu-py/DAD-skills`（`main` 分支）获取当前版本，在 A/tools/ 下的临时目录下载或浅克隆，不要写入用户项目目录。安装到 A/skills/：
 
-- 逐个安装仓库 `skills/` 下的每个技能目录（每个目录应含 `SKILL.md`，连同其 `scripts/`、`references/` 等支持文件完整复制），不要只安装其中一部分。
+- 逐个安装仓库 `skills/` 下的每个技能目录（每个目录应含 `SKILL.md`，连同其 `scripts/`、`references/` 等支持文件完整复制），不要只安装其中一部分。`external-skills/` 下是外部工具说明，不属于本节的安装范围（DoubleCheck 按第 5 节单独处理）。
 - 保留 A/skills/ 里已有的无关技能和用户自己的文件。若已有同名目录且不是本仓库先前安装的版本，先完整备份到 A/backups/ 再替换，避免覆盖用户原有内容。
 - 校验每个 `SKILL.md` 的 frontmatter 可读取且 `name`、`description` 有效；无法读取或校验失败的技能跳过并如实记为未完成，不影响其他技能。
 - 复制后确认技能目录内文件权限与换行保持不变，清理临时下载内容。不要执行仓库里未经核对的额外脚本，也不要把技能装到系统目录或其他全局位置。
@@ -59,12 +59,14 @@ Parallelize only independent read-only calls. If any call writes or edits a file
 
 - 刷新设置后，从用户平时使用的入口新建独立会话，不继承安装过程、临时环境或旧聊天。不要把工具清单或路径放进测试提问。优先用宿主本地检查能力，确认新会话实际收到规则和工具说明。若只收到备用指令，确认它能读取正确的说明。发现项目覆盖时在该项目复查。不要临时授予信任。
 - 在新会话的实际执行环境中逐项检查程序来源及版本，确认解析到 A/tools/ 内。用 Python 和 Node.js 分别完成一次简单计算，检查 pip、npm、Git、Bash 可直接运行并验证对拍工具可见。换一个工作目录再次检查，避免依赖当前目录。遇到问题先在应用范围内修复，再开新会话复测。
-- 确认安装了第 6 节技能的每个新会话都能发现这些技能（检查技能列表或新会话实际收到的技能说明），并确认每个技能的 `SKILL.md` 与支持文件可读取。不要为了测试而打开用户材料或生成包含用户内容的报告。
+- 确认安装了第 5、6 节技能的每个新会话都能发现这些技能（检查技能列表或新会话实际收到的技能说明），并确认每个技能的 `SKILL.md` 与支持文件可读取。不要为了测试而打开用户材料或生成包含用户内容的报告。
 - 只有“新对话知道有什么工具和技能”和“实际调用成功”均已验证，才能报告可用。若无法代开新对话、需要用户重启或需要付费调用，说明尚未验证的部分，不假定成功。禁止公开内部提示内容。用户选择的其他 AI 也要逐一确认可用性。
 - 最后只说已能做什么、哪些还没好、是否需要用户动手。按实际情况选用下列说法，避免发送技术清单。
-- 在结果里**逐个向用户介绍本次从 DAD-skills 仓库安装的每个技能**：每条单独一行，以恰当的 emoji 开头，用一句普通人能懂的日常用语说明“什么时候可以找我做什么”，不要露 skill 名称、代码或内部步骤。按实际安装结果介绍；未安装成功的技能不介绍，改说明该项还没准备好。可参考下面的说法（按实际技能与情况调整）：
+- 在结果里**逐个向用户介绍本次安装的每个技能**（包括第 5 节安装成功的外部技能 DoubleCheck，以及第 6 节从 DAD-skills 仓库安装的技能；外部技能要说明它是按官方教程单独安装的外部工具，不要与仓库自带技能混淆）：每条单独一行，以恰当的 emoji 开头，用一句普通人能懂的日常用语说明“什么时候可以找我做什么”，不要露 skill 名称、代码或内部步骤。按实际安装结果介绍；未安装成功的技能不介绍，改说明该项还没准备好。可参考下面的说法（按实际技能与情况调整）：
 
   > 🧭 当你觉得我刚才做得不好时，可以说“帮我做一次回顾”或“生成一份给技术顾问的报告”，我会整理一份不含聊天内容和个人信息的轨迹报告，你把它发给技术顾问就行。
+
+  > 📑 需要核对两份材料、数据或文件改动时，可以说“帮我核对一下”，我会把两份内容并排对拍，找出不一样的地方。
 
   若安装了多个技能，就逐行列出多条，每条一个 emoji。
 
