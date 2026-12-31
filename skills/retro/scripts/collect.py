@@ -27,6 +27,13 @@ PRIVACY_NOTE = (
     "自定义数据或凭据。"
 )
 
+SUMMARY_PLACEHOLDER = (
+    "<!-- 待负责本次会话的助手补充：用 3-8 条要点概括发生了什么，"
+    "只描述 agent 行为层面（阶段、工具使用、卡住/重复/出错、模型或思考档位变化、是否完成），"
+    "不要包含原文引用、文件名或路径、代码、命令、网址、个人或业务信息。 -->"
+    "\n\n_（概述待补充）_"
+)
+
 
 def to_ms(value):
     """Convert an ISO string or numeric timestamp to epoch milliseconds."""
@@ -422,6 +429,10 @@ def build_report(session, source_name):
     add(f"- 操作系统：{platform.system()} {platform.release()} ({platform.machine()})")
     add(f"- {PRIVACY_NOTE}")
     add("")
+    add("## 发生了什么（概述）")
+    add("")
+    add(SUMMARY_PLACEHOLDER)
+    add("")
 
     add("## 总览")
     add("")
@@ -578,6 +589,7 @@ def build_report(session, source_name):
     add("## 说明")
     add("")
     add("- 本报告由 skill 内置脚本自动生成，脚本只读取会话日志的结构化字段。")
+    add("- 「发生了什么（概述）」由负责本次会话的助手在脚本生成后补充，只描述 agent 行为层面的过程，不包含原文引用或隐私信息。")
     add("- 会话中的用户原文、助手原文、思考内容、工具参数与输出、文件路径、压缩摘要、自定义事件数据均未写入本报告。")
     add("- 「起始偏移」为相对会话开始的时间；耗时为服务端记录的毫秒值。")
     add("- 如需进一步排查，可请用户提供同一会话的本地日志文件（由用户自行决定是否发送）。")
